@@ -1,0 +1,1 @@
+# dynatrace-app-satellite
