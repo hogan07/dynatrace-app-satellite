@@ -1,0 +1,35 @@
+name: Deploy to Dynatrace POC
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dynatrace-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: poc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - name: Deploy to Dynatrace
+        run: npm run deploy
+        env:
+          DT_APP_ENVIRONMENT_URL: ${{ vars.DT_APP_ENVIRONMENT_URL }}
+          DT_APP_PLATFORM_TOKEN: ${{ secrets.DT_APP_PLATFORM_TOKEN }}
